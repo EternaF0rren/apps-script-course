@@ -36,7 +36,7 @@ const ORDER_COLS = {
  * Возвращает лист по имени и сразу говорит понятную ошибку,
  * если такого листа нет (вместо загадочного «Cannot read properties of null»).
  */
-function getSheet(name) {
+function getSheet_(name) {
   const sheet = SpreadsheetApp.getActive().getSheetByName(name);
   if (!sheet) {
     throw new Error('Sheet "' + name + '" not found. Check the name in Config.gs');
@@ -50,7 +50,7 @@ function getSheet(name) {
  * Пример: const settings = getSettings(); settings.HOT_HOURS
  */
 function getSettings() {
-  const rows = getSheet(SHEETS.SETTINGS).getDataRange().getValues();
+  const rows = getSheet_(SHEETS.SETTINGS).getDataRange().getValues();
   const settings = {};
   rows.slice(1).forEach(function (row) {
     const key = String(row[0]).trim();

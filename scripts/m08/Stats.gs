@@ -43,11 +43,11 @@ function round1_(x) {
 }
 
 /**
- * Читает лист «Orders» и возвращает список заказов-объектов.
+ * Читает заказы с листов «Orders» и «Archive» и возвращает список заказов-объектов.
  * С именами полей код читается проще, чем с row[8] и row[10].
  */
 function readOrders_() {
-  const values = SpreadsheetApp.getActive().getSheetByName('Orders').getDataRange().getValues().slice(1);
+  const values = readAllOrderRows_(); // «Orders» и «Archive» вместе (модуль 6, файл Group)
   const now = new Date();
   return values
     .filter(function (row) { return row[0] !== ''; })

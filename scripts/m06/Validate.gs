@@ -30,7 +30,8 @@ function validateOrders() {
     if (!(created instanceof Date)) flag(i, 1, 'Created is not a valid date');
     if (deadline instanceof Date && created instanceof Date && deadline <= created) flag(i, 2, 'Deadline is before Created');
     if (VALID_STATUSES.indexOf(status) === -1) flag(i, 4, 'Unknown status');
-    if (typeof hours !== 'number' || hours <= 0 || hours > 24) flag(i, 8, 'Hours must be a number from 0 to 24');
+    if (hours !== '' && (typeof hours !== 'number' || hours <= 0 || hours > 24)) flag(i, 8, 'Hours must be greater than 0 and at most 24');
+    if (hours === '' && status === 'Done') flag(i, 8, 'Status is Done but Hours is empty');
     if (qc !== '' && (qc < 1 || qc > 5)) flag(i, 9, 'QC Score must be from 1 to 5');
     if (status === 'Done' && !(done instanceof Date)) flag(i, 10, 'Status is Done but Delivered is empty');
     if (status !== 'Done' && done instanceof Date) flag(i, 10, 'Delivered is filled but status is not Done');

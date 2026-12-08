@@ -62,7 +62,8 @@ function collectFromSources() {
 function compareEmployeesAndHours() {
   const ss = SpreadsheetApp.getActive();
   const employees = ss.getSheetByName('Employees').getDataRange().getValues().slice(1);
-  const hours = ss.getSheetByName('Hours').getDataRange().getValues().slice(1);
+  const hours = ss.getSheetByName('Hours').getDataRange().getValues().slice(1)
+    .filter(function (r) { return r[0] instanceof Date; }); // очищенные строки без даты пропускаем
 
   // Последняя неделя в листе «Hours»
   const lastWeek = Math.max.apply(null, hours.map(function (r) { return r[0].getTime(); }));

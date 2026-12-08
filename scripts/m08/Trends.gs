@@ -39,7 +39,10 @@ function highlightHourOutliers() {
   const range = sheet.getRange(2, 9, lastRow - 1, 1); // колонка I — часы
   const hours = range.getValues().map(function (row) { return row[0]; });
 
-  const numbers = hours.filter(function (h) { return typeof h === 'number'; });
+  // Норму считаем по всем заказам, включая архив, а подсвечиваем ячейки на «Orders»
+  const numbers = readOrders_()
+    .map(function (order) { return order.hours; })
+    .filter(function (h) { return typeof h === 'number'; });
   const q1 = percentile_(numbers, 0.25);
   const q3 = percentile_(numbers, 0.75);
   const iqr = q3 - q1;

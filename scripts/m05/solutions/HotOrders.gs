@@ -4,11 +4,10 @@
  * Сначала попробуйте написать сами, потом сравните.
  *
  * Раз в час warnHotOrders ищет незакрытые заказы, до дедлайна которых осталось
- * меньше HOT_HOURS часов (лист «Settings»), и присылает одно сообщение со списком:
- * в Slack, если вебхук настроен, иначе письмом. О каждом заказе предупреждает один раз.
+ * меньше HOT_HOURS часов (лист «Settings»), и присылает одно письмо со списком.
+ * О каждом заказе предупреждает один раз.
  *
- * Нужны функции из файлов урока 5.5 и 5.1: sendSlackMessage_, getNotifyEmail_ (Notify),
- * removeTriggersFor_ (Triggers).
+ * Нужны функции из файлов уроков 5.5 и 5.1: getNotifyEmail_ (Notify), removeTriggersFor_ (Triggers).
  */
 const HOT_WARNED_KEY = 'HOT_WARNED_IDS'; // где в свойствах скрипта храним, о ком уже предупредили
 const HOT_QUIET_FROM = 21;               // бонус: с 21:00 до 9:00 не беспокоим
@@ -53,12 +52,8 @@ function warnHotOrders() {
   });
   const text = '🔥 Deadline soon: ' + fresh.length + ' order(s)\n' + lines.join('\n');
 
-  if (PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK')) {
-    sendSlackMessage_(text);
-  } else {
-    MailApp.sendEmail(getNotifyEmail_(), 'Deadline soon: ' + fresh.length + ' order(s)',
-      text + '\n\n' + ss.getUrl());
-  }
+  MailApp.sendEmail(getNotifyEmail_(), 'Deadline soon: ' + fresh.length + ' order(s)',
+    text + '\n\n' + ss.getUrl());
 }
 
 /** Порог из строки HOT_HOURS листа «Settings». Пусто или не число — 4 часа. */

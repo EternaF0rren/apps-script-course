@@ -166,6 +166,10 @@ for i, m in enumerate(messy):
     ws.append(m)
     if i % 13 == 7:
         ws.append([None, None, None, None, None])  # empty rows
+# Тот же заказ выгружен повторно с более свежим статусом (модуль 6, урок 2):
+# нижняя строка новее, после чистки по ID должна остаться она.
+ws.append(["ORD-10117", "Fedor S.", "in review", "16/10/2026", "4,4"])
+ws.append(["ORD-10100", "Gleb G.", "DONE", "14.10.2026", "3,9"])
 for c, w in enumerate([12, 18, 14, 12, 8], start=1):
     ws.column_dimensions[get_column_letter(c)].width = w
 

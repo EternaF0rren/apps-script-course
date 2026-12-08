@@ -31,8 +31,9 @@ function writeWeeks_(sheet, orders) {
     if (!(order.created instanceof Date)) return;
     const start = weekStart_(order.created);
     const key = start.getTime();
-    if (!byWeek[key]) byWeek[key] = { start: start, hours: [], late: 0 };
-    byWeek[key].hours.push(order.hours);
+    if (!byWeek[key]) byWeek[key] = { start: start, count: 0, hours: [], late: 0 };
+    byWeek[key].count++;
+    if (typeof order.hours === 'number') byWeek[key].hours.push(order.hours); // пустые часы не считаем
     if (order.late) byWeek[key].late++;
   });
 
@@ -44,7 +45,7 @@ function writeWeeks_(sheet, orders) {
     .filter(function (key) { return key + weekMs <= now.getTime(); })
     .map(function (key) {
       const w = byWeek[key];
-      return [w.start, w.hours.length, round1_(mean_(w.hours)), round1_(median_(w.hours)), w.late / w.hours.length];
+      return [w.start, w.count, round1_(mean_(w.hours)), round1_(median_(w.hours)), w.late / w.count];
     });
 
   sheet.getRange(1, 1, 1, 5)
@@ -60,9 +61,10 @@ function writeWeeks_(sheet, orders) {
 function writeTypes_(sheet, orders) {
   const byType = {};
   orders.forEach(function (order) {
-    if (!byType[order.type]) byType[order.type] = { hours: [], qc: [], late: 0 };
+    if (!byType[order.type]) byType[order.type] = { count: 0, hours: [], qc: [], late: 0 };
     const t = byType[order.type];
-    t.hours.push(order.hours);
+    t.count++;
+    if (typeof order.hours === 'number') t.hours.push(order.hours); // у новых заказов часов ещё нет
     if (typeof order.qc === 'number') t.qc.push(order.qc);
     if (order.late) t.late++;
   });
@@ -71,12 +73,12 @@ function writeTypes_(sheet, orders) {
     const t = byType[type];
     return [
       type,
-      t.hours.length,
+      t.count,
       round1_(mean_(t.hours)),
       round1_(median_(t.hours)),
       round1_(percentile_(t.hours, 0.9)),
       round1_(mean_(t.qc)),
-      t.late / t.hours.length,
+      t.late / t.count,
     ];
   });
 

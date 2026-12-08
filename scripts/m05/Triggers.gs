@@ -4,7 +4,7 @@
  * Простые триггеры — функции с особыми именами onOpen и onEdit (модуль 3).
  * Устанавливаемые триггеры создаются отдельно: в разделе «Триггеры» редактора
  * или кодом ниже. Им можно больше: работать по расписанию, отправлять письма,
- * ходить в Slack. Выполняются они с правами того, кто их создал.
+ * обращаться к внешним сервисам. Выполняются они с правами того, кто их создал.
  */
 
 /** Каждое утро в 9:00–10:00 присылать сводку просрочек (функция из Notify.gs). */
@@ -29,19 +29,6 @@ function createWeeklyArchiveTrigger() {
   SpreadsheetApp.getActive().toast('The archive will update on Mondays around 7:00', 'Trigger created', 5);
 }
 
-/**
- * Устанавливаемый триггер «при правке». Нужен там, где простой onEdit не справится:
- * например, отправить сообщение в Slack, когда статус стал «Problem» (Notify.gs).
- */
-function createProblemAlertTrigger() {
-  removeTriggersFor_('onProblemStatus');
-  ScriptApp.newTrigger('onProblemStatus')
-    .forSpreadsheet(SpreadsheetApp.getActive())
-    .onEdit()
-    .create();
-  SpreadsheetApp.getActive().toast('Problem status will be posted to Slack', 'Trigger created', 5);
-}
-
 /** Показать в журнале все триггеры проекта: какая функция и по какому событию. */
 function listTriggers() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
@@ -49,7 +36,10 @@ function listTriggers() {
   });
 }
 
-/** Удалить все триггеры этого проекта, созданные вами. Полезно перед отпуском. */
+/**
+ * Удалить все триггеры этого проекта, созданные вами.
+ * Полезно перед отпуском и в конце курса: учебные рассылки больше не придут.
+ */
 function deleteAllMyTriggers() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   SpreadsheetApp.getActive().toast('All triggers deleted', 'Done', 3);

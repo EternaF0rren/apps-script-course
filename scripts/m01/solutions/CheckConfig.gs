@@ -31,7 +31,7 @@ function checkConfig() {
   const ss = SpreadsheetApp.getActive();
   const problems = [];
 
-  // 1. Листы. getSheet из урока остановил бы скрипт на первой ошибке,
+  // 1. Листы. getSheet_ из урока остановил бы скрипт на первой ошибке,
   //    поэтому здесь getSheetByName и проверка на null
   Object.keys(SHEETS).forEach(function (key) {
     if (!ss.getSheetByName(SHEETS[key])) {

@@ -83,5 +83,10 @@ function addOrderFromForm(form) {
 
   orders.appendRow([id, created, deadline, form.type, 'New', workerId,
     employee[1], employee[5], '', '', '', form.comment]);
+
+  // Если на листе уже есть колонка флажков «Close» (урок 3.4), новой строке тоже нужен флажок
+  if (orders.getRange(1, CLOSE_COL).getValue() === 'Close') {
+    orders.getRange(orders.getLastRow(), CLOSE_COL).insertCheckboxes();
+  }
   return id; // это значение получит панель
 }

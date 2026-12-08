@@ -1,7 +1,7 @@
 /**
  * Модуль 6, урок 1. Диапазон как массив.
  *
- * Две функции делают одно и то же: считают заказы дольше 8 часов.
+ * Две функции делают одно и то же: считают заказы дольше 6 часов.
  * Запустите обе и сравните время в журнале выполнения.
  */
 
@@ -11,7 +11,7 @@ function countLongOrdersSlow() {
   const sheet = SpreadsheetApp.getActive().getSheetByName('Orders');
   let count = 0;
   for (let row = 2; row <= sheet.getLastRow(); row++) {
-    if (sheet.getRange(row, 9).getValue() > 8) count++;
+    if (sheet.getRange(row, 9).getValue() > 6) count++;
   }
   console.log('Slow: ' + count + ' orders, ' + (Date.now() - start) + ' ms');
 }
@@ -20,7 +20,7 @@ function countLongOrdersSlow() {
 function countLongOrdersFast() {
   const start = Date.now();
   const values = SpreadsheetApp.getActive().getSheetByName('Orders').getDataRange().getValues();
-  const count = values.slice(1).filter(function (row) { return row[8] > 8; }).length;
+  const count = values.slice(1).filter(function (row) { return row[8] > 6; }).length;
   console.log('Fast: ' + count + ' orders, ' + (Date.now() - start) + ' ms');
 }
 

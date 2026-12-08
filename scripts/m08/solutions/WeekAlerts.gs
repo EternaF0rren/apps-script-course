@@ -4,11 +4,11 @@
  * Сначала попробуйте написать сами, потом сравните.
  *
  * checkWeekAlerts сравнивает последнюю полную неделю с предыдущими
- * и присылает сообщение, только если какая-то метрика вышла за обычные рамки.
+ * и присылает письмо, только если какая-то метрика вышла за обычные рамки.
  * Обычные рамки — среднее за прошлые недели ± 2 стандартных отклонения (σ).
  *
  * Нужны файлы урока 8.1–8.2 (Stats, Summary) и модуля 5:
- * sendSlackMessage_, getNotifyEmail_ (Notify), removeTriggersFor_ (Triggers).
+ * getNotifyEmail_ (Notify), removeTriggersFor_ (Triggers).
  */
 const ALERT = {
   HISTORY_WEEKS: 6, // с какими неделями сравниваем: шесть предыдущих
@@ -60,11 +60,7 @@ function checkWeekAlerts() {
   }
 
   const text = '📈 Unusual week of ' + week + '\n' + alerts.join('\n') + '\n' + ss.getUrl();
-  if (PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK')) {
-    sendSlackMessage_(text);
-  } else {
-    MailApp.sendEmail(getNotifyEmail_(), 'Unusual week of ' + week, text);
-  }
+  MailApp.sendEmail(getNotifyEmail_(), 'Unusual week of ' + week, text);
 }
 
 /** Доли — в процентах, остальное — с одним знаком после запятой. */
