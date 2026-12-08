@@ -41,6 +41,8 @@ function writeWeeks_(sheet, orders) {
   const rows = Object.keys(byWeek)
     .map(Number)
     .sort(function (a, b) { return a - b; })
+    // Первая неделя тоже неполная: данные начинаются с её середины
+    .slice(1)
     // Неполную текущую неделю не берём: в понедельник она всегда выглядит провалом
     .filter(function (key) { return key + weekMs <= now.getTime(); })
     .map(function (key) {

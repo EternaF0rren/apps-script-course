@@ -7,7 +7,7 @@
 
 /**
  * Сводка просрочек на почту. Адрес берётся с листа «Settings» (NOTIFY_EMAIL),
- * а если там пусто — письмо уходит вам. Нет просрочек — письма нет.
+ * а если там пусто или адрес не из вашего домена — письмо уходит вам. Нет просрочек — письма нет.
  */
 function sendOverdueDigest() {
   const ss = SpreadsheetApp.getActive();
@@ -42,7 +42,11 @@ function getNotifyEmail_() {
   const rows = SpreadsheetApp.getActive().getSheetByName('Settings').getDataRange().getValues();
   const found = rows.filter(function (row) { return row[0] === 'NOTIFY_EMAIL'; })[0];
   const email = found ? String(found[1]).trim() : '';
-  return email || Session.getEffectiveUser().getEmail();
+  const me = Session.getEffectiveUser().getEmail();
+  // Адрес с листа берём, только если он из того же домена, что и ваш:
+  // любой редактор таблицы может поменять ячейку и увести сводку на чужой адрес
+  if (email && email.split('@')[1] === me.split('@')[1]) return email;
+  return me;
 }
 
 /** Сколько писем ещё можно отправить сегодня. */

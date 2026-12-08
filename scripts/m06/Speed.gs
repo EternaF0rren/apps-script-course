@@ -37,6 +37,7 @@ function writeHoursAsText() {
 
   // 2. Обработать — в памяти, без обращений к таблице
   const texts = hours.map(function (row) {
+    if (typeof row[0] !== 'number') return ['']; // у новых заказов часов ещё нет
     const h = Math.floor(row[0]);
     const m = Math.round((row[0] - h) * 60);
     return [h + ' h ' + m + ' min'];
