@@ -31,9 +31,11 @@ function onOpen() {
 function showMenuHelp() {
   SpreadsheetApp.getUi().alert(
     'Course menu',
-    'Format — header, number formats, overdue highlighting.\n' +
+    'Format the Orders sheet — header, number formats, overdue highlighting.\n' +
     'Tidy up the export — spaces, case, duplicates, dates.\n' +
     'Open orders — asks for an assignee ID and counts.\n' +
-    'Form — add an order without typing into the sheet.',
+    'Form — add an order without typing into the sheet.\n' +
+    'Sandbox → Refresh dates — move sandbox dates to today.\n' +
+    'Sandbox → Add Close checkboxes — a Close checkbox in every row.',
     SpreadsheetApp.getUi().ButtonSet.OK);
 }

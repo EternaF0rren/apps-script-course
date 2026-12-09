@@ -14,7 +14,7 @@ const STATUS_WHO_COL = 15;   // O — Кто изменил
 
 /* Обновлённый диспетчер: по строке на каждый обработчик.
 function onEdit(e) {
-  handleCloseCheckbox_(e);   // модуль 3: флажок «Закрыть»
+  handleCloseCheckbox_(e);   // модуль 3: флажок «Close»
   handleStatusChange_(e);    // модуль 5: метка времени и автор
 }
 */
