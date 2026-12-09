@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS1. Variables and Types — Google Sheets Scripts</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body>
+<div class="progress"></div>
+<div class="deck">
+  <div class="topbar">
+    <div><span class="badge">CS1</span>Variables and Types</div>
+    <a href="../index.html">← All course materials</a>
+  </div>
+
+  <main class="stage">
+
+    <section class="slide title">
+      <div class="kicker">Cheat sheet · needed from module 1</div>
+      <h1>Variables and Types</h1>
+      <p class="lead">A variable is a labeled box where the script keeps a value: a sheet name, a number of orders, a date. Here is how to create them and what kinds of values there are.</p>
+      <p class="lead">← → to flip · Home to go back to the start</p>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">1</span>const and let</h2>
+      <div class="cols">
+<pre class="code">const sheetName = 'Orders';   // doesn't change
+let count = 0;                // will change
+
+count = count + 1;            // now 1
+count += 1;                   // now 2
+
+sheetName = 'Archive';          // error!</pre>
+        <div>
+          <p><code>const</code> is a box with a locked lid. You put a value in once, and that's it.</p>
+          <p><code>let</code> is a box you can put a new value into: counters, totals, "the last row found".</p>
+          <div class="note"><b>Rule:</b> write <code>const</code> by default. Switch to <code>let</code> only when the value really has to change.</div>
+          <p style="margin-top:14px">In old code and in recorded macros you'll see <code>var</code>. It works like <code>let</code>, but with pitfalls. Don't write it yourself.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">2</span>Kinds of values</h2>
+      <table class="map">
+        <tr><th>Type</th><th>Example in code</th><th>Where it comes from in the spreadsheet</th></tr>
+        <tr><td>String (text)</td><td><code>'Orders'</code>, <code>"Done"</code></td><td>A cell with text</td></tr>
+        <tr><td>Number</td><td><code>3.5</code>, <code>200</code>, <code>-1</code></td><td>A cell with a number. The decimal separator in code is a dot, not a comma</td></tr>
+        <tr><td>Boolean</td><td><code>true</code>, <code>false</code></td><td>A cell with a checkbox</td></tr>
+        <tr><td>Date</td><td><code>new Date()</code></td><td>A cell with a date or time</td></tr>
+        <tr><td>Empty</td><td><code>''</code></td><td>An empty cell comes in as an empty string, not as 0</td></tr>
+      </table>
+      <div class="note">To find out a value's type: <code>typeof value</code> returns <code>'string'</code>, <code>'number'</code> or <code>'boolean'</code>. For dates: <code>value instanceof Date</code>.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">3</span>Joining text</h2>
+      <div class="cols">
+<pre class="code">const name = 'Olga L.';
+const count = 7;
+
+// With a plus sign
+const a = name + ' has orders: ' + count;
+
+// With a template: backticks and ${...}
+const b = `${name} has orders: ${count}`;
+
+// Both give:
+// Olga L. has orders: 7</pre>
+        <div>
+          <p>Strings can be written in single <code>'…'</code> or double <code>"…"</code> quotes, there's no difference. Just make sure the opening and closing quotes match.</p>
+          <p>A template string in <b>backticks</b> <code>`…`</code> is handier when you need to put several values into a text: emails, messages, report titles.</p>
+          <div class="note">The backtick key is to the left of the 1 key on most keyboards.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">4</span>Comparing values</h2>
+      <div class="cols">
+<pre class="code">status === 'Done'      // equal
+status !== 'Done'      // not equal
+hours > 8               // greater than
+hours &lt;= 8              // less than or equal
+
+'5' === 5               // false: text ≠ number
+Number('5') === 5       // true
+
+// Two conditions at once
+status === 'Problem' &amp;&amp; hours > 8   // AND
+status === 'New' || status === 'In Progress'  // OR</pre>
+        <div>
+          <p>Compare with three signs: <code>===</code> and <code>!==</code>. The double <code>==</code> tries to "guess" the type and sometimes guesses wrong.</p>
+          <p>A number from the spreadsheet sometimes comes in as text, for example if the cell holds "3,5". Turn it into a number before comparing: <code>Number(...)</code>.</p>
+          <div class="note"><code>&amp;&amp;</code> means "and", <code>||</code> means "or", <code>!</code> means "not". Just like AND / OR / NOT in spreadsheet formulas.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">5</span>Variable names</h2>
+      <div class="cols even">
+        <div>
+          <h3>Fine</h3>
+<pre class="code">const orders = ...;
+const lastRow = ...;
+const deadlineHours = 24;
+const SHEET_NAME = 'Orders'; // a setting</pre>
+        </div>
+        <div>
+          <h3>Not allowed or not a good idea</h3>
+<pre class="code">const last row = ...;  // a space is an error
+const 2orders = ...;   // starting with a digit is an error
+const x = ...;         // unclear what's inside
+const pedidos = ...;   // works, but write names in English</pre>
+        </div>
+      </div>
+      <ul>
+        <li>Case matters: <code>sheet</code>, <code>Sheet</code> and <code>SHEET</code> are three different variables.</li>
+        <li>Join words in "camelCase": <code>lastRow</code>, <code>overdueOrders</code>.</li>
+        <li>Fixed settings go in capitals: <code>HEADER_COLOR</code>.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">6</span>Common errors</h2>
+      <div class="note err"><b>ReferenceError: orderCount is not defined</b><br>There's no variable with that name. Most often it's a typo or a different case: you declared <code>orderCount</code> but wrote <code>ordercount</code>.</div>
+      <div class="note err"><b>TypeError: Assignment to constant variable</b><br>You're trying to put a new value into a <code>const</code>. Change it to <code>let</code> if the value really has to change.</div>
+      <div class="note err"><b>Instead of a sum you got "3,52" or NaN</b><br>You added text to a number: <code>'3,5' + 2</code> gives <code>'3,52'</code>. Turn the text into a number first: <code>Number('3,5'.replace(',', '.'))</code>.</div>
+      <div class="note err"><b>SyntaxError: Unexpected identifier</b><br>Most often it's a missing quote or bracket on the line above the one the error points to.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">7</span>Further reading</h2>
+      <p class="lead">You don't need to memorize this: it's enough to recognize it in code. If you want to go deeper:</p>
+      <ul>
+        <li><a href="https://javascript.info/variables">The Modern JavaScript Tutorial: Variables</a></li>
+        <li><a href="https://javascript.info/types">The Modern JavaScript Tutorial: Data types</a></li>
+        <li><a href="https://javascript.info/comparison">The Modern JavaScript Tutorial: Comparisons</a></li>
+      </ul>
+      <p>From the tutorial, we only need the "JavaScript Fundamentals" part. Topics about browsers and web pages don't apply to Sheets.</p>
+      <p><b>Next:</b> <a href="sh2-spreadsheetapp.html">CS2. SpreadsheetApp Map</a></p>
+    </section>
+
+  </main>
+
+  <nav class="controls">
+    <button type="button" data-prev>← Back</button>
+    <span class="count" data-count></span>
+    <button type="button" data-next>Next →</button>
+  </nav>
+</div>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

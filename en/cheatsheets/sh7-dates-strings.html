@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS7. Dates and Strings — Google Sheets Scripts</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body>
+<div class="progress"></div>
+<div class="deck">
+  <div class="topbar">
+    <div><span class="badge">CS7</span>Dates and Strings</div>
+    <a href="../index.html">← All course materials</a>
+  </div>
+
+  <main class="stage">
+
+    <section class="slide title">
+      <div class="kicker">Cheat sheet · needed from module 5</div>
+      <h1>Dates and Strings</h1>
+      <p class="lead">Deadlines, overdue orders, "Report 10.2026", names with extra spaces: almost every script works with dates and text. Here is how to calculate, compare, and print them nicely.</p>
+      <p class="lead">← → to flip · Home to go back to the start</p>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">1</span>Where dates come from</h2>
+      <div class="cols">
+<pre class="code">// From a date cell: a Date object right away
+const deadline = values[1][2];
+deadline instanceof Date     // true
+
+// Now
+const now = new Date();
+
+// Year, MONTH FROM ZERO, day, hours, minutes
+new Date(2026, 9, 19)        // October 19, 2026!
+new Date(2026, 9, 19, 14, 30)
+
+// From text: only in YYYY-MM-DD format
+new Date('2026-10-19')       // works
+new Date('19.10.2026')       // Invalid Date</pre>
+        <div>
+          <p>If a cell holds a real date, <code>getValues</code> returns a <code>Date</code> object. If the date was typed as text, you get a string, and it has to be parsed (the <code>parseDate</code> function from <a href="https://docs.google.com/document/d/1lg-tbVrO4TXnEdx4-Y_8MS0JI7-36KM500Aiy5lb1zU/edit?tab=t.yiex4ee8zazc" target="_blank" rel="noopener">module 2</a>).</p>
+          <div class="note"><b>Months in JavaScript count from zero:</b> January is 0, October is 9, December is 11. Days count as usual, from 1.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">2</span>Calculating with dates</h2>
+      <div class="cols code-wide">
+<pre class="code">const HOUR = 60 * 60 * 1000;   // ms in an hour
+const DAY = 24 * HOUR;          // ms in a day
+
+// You can compare them directly
+if (deadline &lt; now) { /* overdue */ }
+
+// The difference is in milliseconds
+const hoursLeft = (deadline - now) / HOUR;
+const daysLate = Math.floor((done - deadline) / DAY);
+
+// Add time
+const in3days = new Date(now.getTime() + 3 * DAY);
+const in4hours = new Date(now.getTime() + 4 * HOUR);</pre>
+        <div>
+          <p>Inside, a date is a number of milliseconds. That's why dates can be compared with <code>&lt;</code> and <code>&gt;</code> and subtracted from each other.</p>
+          <p>Divide the result of a subtraction by "milliseconds in an hour" or "in a day" to get hours or days.</p>
+          <div class="note">Create the constants <code>HOUR</code> and <code>DAY</code>, and the code reads like text: "3 * DAY".</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">3</span>Date → nice text</h2>
+      <div class="cols">
+<pre class="code">const tz = SpreadsheetApp.getActive()
+  .getSpreadsheetTimeZone();
+
+Utilities.formatDate(now, tz, 'dd.MM.yyyy')
+// → 19.10.2026
+Utilities.formatDate(now, tz, 'dd.MM.yyyy HH:mm')
+// → 19.10.2026 14:30
+Utilities.formatDate(now, tz, 'MM.yyyy')
+// → 10.2026
+Utilities.formatDate(now, tz, 'yyyy-MM-dd')
+// → 2026-10-19</pre>
+        <table class="map">
+          <tr><th>Code</th><th>What it is</th></tr>
+          <tr><td><code>dd</code></td><td>day: 01–31</td></tr>
+          <tr><td><code>MM</code></td><td>month: 01–12</td></tr>
+          <tr><td><code>yyyy</code></td><td>year: 2026</td></tr>
+          <tr><td><code>HH</code></td><td>hours: 00–23</td></tr>
+          <tr><td><code>mm</code></td><td>minutes: 00–59</td></tr>
+        </table>
+      </div>
+      <div class="note"><b>MM is the month, mm is minutes.</b> Mixing them up is the most common mistake in date formats.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">4</span>Time zones</h2>
+      <p class="lead">The team works in different countries, so "9 a.m." is different for everyone. The time zone is set in three places:</p>
+      <table class="map">
+        <tr><th>Where</th><th>What it affects</th><th>Where to change it</th></tr>
+        <tr><td>Spreadsheet</td><td>How dates are shown in cells and when "today" starts in formulas</td><td>File → Settings → Time zone</td></tr>
+        <tr><td>Script project</td><td>When "every day at 9" triggers fire</td><td>Editor → Project Settings</td></tr>
+        <tr><td>formatDate</td><td>How a date turns into text</td><td>The second parameter: <code>tz</code></td></tr>
+      </table>
+      <div class="note">Rule: keep all three the same. Pass <code>getSpreadsheetTimeZone()</code> to <code>formatDate</code> instead of typing a zone by hand.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">5</span>Strings: cleanup and search</h2>
+      <div class="cols">
+<pre class="code">'  Olga L. '.trim()           // 'Olga L.'
+'DONE'.toLowerCase()          // 'done'
+'ord-1001'.toUpperCase()      // 'ORD-1001'
+
+'More photos needed'.includes('photos')   // true
+'ORD-1001'.startsWith('ORD')         // true
+
+'Ivanova Anna'.split(' ')     // ['Ivanova', 'Anna']
+'3,5'.replace(',', '.')       // '3.5'
+'a-b-c'.replaceAll('-', '')   // 'abc'
+
+String(7).padStart(3, '0')    // '007', for IDs
+'Order'.length                // 5</pre>
+        <div>
+          <p>String methods don't change the original text, they return a new one. You have to save the result: <code>name = name.trim()</code>.</p>
+          <p><code>replace</code> changes only the <b>first</b> match, <code>replaceAll</code> changes all of them.</p>
+          <div class="note">Before comparing texts, clean up both: <code>a.trim().toLowerCase() === b.trim().toLowerCase()</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">6</span>Common errors</h2>
+      <div class="note err"><b>A report for November instead of October</b><br><code>new Date(2026, 10, 1)</code> is November 1: months count from zero.</div>
+      <div class="note err"><b>The sheet is named "Report 30.2026"</b><br>The format has <code>mm</code> (minutes) instead of <code>MM</code> (month).</div>
+      <div class="note err"><b>Dates in an email are off by a few hours</b><br><code>formatDate</code> has the wrong time zone, or the project's zone doesn't match the spreadsheet's.</div>
+      <div class="note err"><b>deadline &lt; now is always false</b><br>The cell has a date typed as text, so a string is compared with a date. Check: <code>deadline instanceof Date</code>.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">7</span>Further reading</h2>
+      <ul>
+        <li><a href="https://javascript.info/date">The Modern JavaScript Tutorial: Date and time</a></li>
+        <li><a href="https://javascript.info/string">The Modern JavaScript Tutorial: Strings</a></li>
+        <li><a href="https://developers.google.com/apps-script/reference/utilities/utilities">Utilities reference</a>: formatDate and other helpers</li>
+      </ul>
+      <p><b>Back:</b> <a href="sh6-objects.html">CS6. Objects as Dictionaries</a> · <b>Home:</b> <a href="../index.html">all materials</a></p>
+    </section>
+
+  </main>
+
+  <nav class="controls">
+    <button type="button" data-prev>← Back</button>
+    <span class="count" data-count></span>
+    <button type="button" data-next>Next →</button>
+  </nav>
+</div>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

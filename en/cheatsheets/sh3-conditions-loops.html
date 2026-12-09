@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS3. Conditions and Loops — Google Sheets Scripts</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body>
+<div class="progress"></div>
+<div class="deck">
+  <div class="topbar">
+    <div><span class="badge">CS3</span>Conditions and Loops</div>
+    <a href="../index.html">← All course materials</a>
+  </div>
+
+  <main class="stage">
+
+    <section class="slide title">
+      <div class="kicker">Cheat sheet · needed from module 3</div>
+      <h1>Conditions and Loops</h1>
+      <p class="lead">A condition is "if this, do that". A loop is "do this for every row". Almost any Sheets script is built from these two bricks.</p>
+      <p class="lead">← → to flip · Home to go back to the start</p>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">1</span>if and else</h2>
+      <div class="cols">
+<pre class="code">if (status === 'Problem') {
+  sheet.getRange(row, 5).setFontColor('#c62828');
+}
+
+if (hours > 8) {
+  label = 'Long';
+} else {
+  label = 'Normal';
+}</pre>
+        <div>
+          <p><code>if (condition) { … }</code>: the code in curly braces runs only if the condition is true.</p>
+          <p><code>else { … }</code>: what to do otherwise. This part is optional.</p>
+          <div class="note">Just like IF in formulas: <code>=IF(I2&gt;8, "Long", "Normal")</code> does the same thing.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">2</span>Several options</h2>
+      <div class="cols">
+<pre class="code">if (hoursLeft &lt; 0) {
+  color = 'red';            // overdue
+} else if (hoursLeft &lt; 4) {
+  color = 'yellow';         // urgent
+} else {
+  color = 'green';          // there's time
+}
+
+// Short form for two options
+const label = hours > 8 ? 'Long' : 'Normal';</pre>
+        <div>
+          <p><code>else if</code> is the next check if the previous one didn't match. Checks go from top to bottom, and the first matching one wins.</p>
+          <p>The short form <code>condition ? if_yes : if_no</code> is handy when you just need to pick one of two values.</p>
+          <div class="note">Instead of nested IFs half a screen long, a clear <code>else if</code> ladder. That's one of the main reasons to move complex formulas into a script.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">3</span>A for loop over rows</h2>
+      <div class="cols">
+<pre class="code">const values = sheet.getDataRange().getValues();
+
+// i = 0 is the header, so we start at 1
+for (let i = 1; i &lt; values.length; i++) {
+  const row = values[i];
+  if (row[4] === 'Problem') {
+    console.log('Problem in order ' + row[0]);
+  }
+}</pre>
+        <div>
+          <p><code>for (start; condition; step)</code> reads like this: "start with i = 1; while i is less than the number of rows; add 1 after each round".</p>
+          <p>Inside the loop, <code>values[i]</code> is the current row of the spreadsheet, and <code>row[4]</code> is its fifth column (E).</p>
+          <div class="note">The row number in the spreadsheet = <code>i + 1</code>: the array counts from 0, and the spreadsheet counts from 1.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">4</span>for…of and forEach</h2>
+      <div class="cols">
+<pre class="code">// When you don't need the row number
+for (const row of values.slice(1)) {
+  console.log(row[0]);
+}
+
+// The same with forEach
+values.slice(1).forEach(function (row, i) {
+  // i is the position, starting at 0
+  console.log(i + ': ' + row[0]);
+});
+
+// Go through every sheet in the spreadsheet
+ss.getSheets().forEach(function (sheet) {
+  sheet.setFrozenRows(1);
+});</pre>
+        <div>
+          <p><code>for…of</code> and <code>forEach</code> mean "for each item in the list". They're shorter to write than the classic <code>for</code>.</p>
+          <p><code>values.slice(1)</code> is all rows except the first one (the header).</p>
+          <div class="note">Pick any option: all three do the same thing. You'll see all three in code from AI.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">5</span>Count and select</h2>
+      <div class="cols">
+<pre class="code">// A counter
+let problems = 0;
+for (const row of values.slice(1)) {
+  if (row[4] === 'Problem') problems++;
+}
+
+// The same with filter: "keep only the matching ones"
+const open = values.slice(1).filter(function (row) {
+  return row[4] !== 'Done';
+});
+console.log('Open: ' + open.length);
+
+// Total hours
+let total = 0;
+values.slice(1).forEach(function (row) {
+  total += row[8];
+});</pre>
+        <div>
+          <p>The three most common patterns: <b>count</b> (a <code>++</code> counter), <b>select</b> (<code>filter</code>), <b>add up</b> (<code>+=</code>).</p>
+          <p><code>problems++</code> adds 1. <code>total += row[8]</code> adds the value from column I.</p>
+          <div class="note">These are like COUNTIF, FILTER and SUMIF, only with any conditions you can think of.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">6</span>Common errors</h2>
+      <div class="note err"><b>if (status = 'Done')</b><br>A single <code>=</code> is assignment, not comparison. The condition will always be true. Compare with three signs: <code>===</code>.</div>
+      <div class="note err"><b>The loop treats the header as data</b><br>You started at <code>i = 0</code> or forgot <code>slice(1)</code>. The header is row 0 of the array.</div>
+      <div class="note err"><b>TypeError: Cannot read properties of undefined</b><br>The condition is <code>i &lt;= values.length</code> instead of <code>i &lt; values.length</code>: on the last round, there's no row with that number.</div>
+      <div class="note err"><b>The script runs for minutes and times out</b><br>There's a <code>getValue</code> / <code>setValue</code> inside the loop. Read everything before the loop, write everything after it.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">7</span>Further reading</h2>
+      <ul>
+        <li><a href="https://javascript.info/ifelse">The Modern JavaScript Tutorial: Conditional branching</a></li>
+        <li><a href="https://javascript.info/logical-operators">The Modern JavaScript Tutorial: Logical operators</a></li>
+        <li><a href="https://javascript.info/while-for">The Modern JavaScript Tutorial: Loops: while and for</a></li>
+        <li><a href="https://javascript.info/array-methods">The Modern JavaScript Tutorial: Array methods</a>: forEach, filter, map</li>
+      </ul>
+      <p><b>Back:</b> <a href="sh2-spreadsheetapp.html">CS2. SpreadsheetApp Map</a> · <b>Next:</b> <a href="sh4-functions.html">CS4. Functions</a></p>
+    </section>
+
+  </main>
+
+  <nav class="controls">
+    <button type="button" data-prev>← Back</button>
+    <span class="count" data-count></span>
+    <button type="button" data-next>Next →</button>
+  </nav>
+</div>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

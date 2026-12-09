@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2. SpreadsheetApp Map — Google Sheets Scripts</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body>
+<div class="progress"></div>
+<div class="deck">
+  <div class="topbar">
+    <div><span class="badge">CS2</span>SpreadsheetApp Map</div>
+    <a href="../index.html">← All course materials</a>
+  </div>
+
+  <main class="stage">
+
+    <section class="slide title">
+      <div class="kicker">Cheat sheet · needed from module 2</div>
+      <h1>SpreadsheetApp Map</h1>
+      <p class="lead">How a script gets from the spreadsheet to the cell it needs, and 20 commands that are enough for the whole course.</p>
+      <p class="lead">← → to flip · Home to go back to the start</p>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">1</span>Nesting dolls: from spreadsheet to cell</h2>
+      <div class="cols">
+        <div class="nest">
+          <div class="box"><b>SpreadsheetApp</b><span>the entry point to everything about Sheets</span>
+            <div class="box"><b>Spreadsheet</b><span>the spreadsheet file</span>
+              <div class="box"><b>Sheet</b><span>the "Orders" sheet</span>
+                <div class="box hl"><b>Range</b><span>the range A2:L201</span>
+                  <div class="box"><b>values</b><span>the values themselves</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+<pre class="code">const ss = SpreadsheetApp.getActive();
+const sheet = ss.getSheetByName('Orders');
+const range = sheet.getRange('A2:L201');
+const values = range.getValues();</pre>
+          <p>Each step "opens the next nesting doll". Almost every Sheets script starts with these lines.</p>
+          <div class="note">The main doll is <b>Range</b>. Coloring, reading, writing, formatting: it's always a range.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">2</span>Spreadsheet and sheets</h2>
+      <table class="map">
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>SpreadsheetApp.getActive()</code></td><td>The spreadsheet the script is bound to</td></tr>
+        <tr><td><code>ss.getSheetByName('Orders')</code></td><td>A sheet by name. If there's no such sheet, returns <code>null</code></td></tr>
+        <tr><td><code>ss.getActiveSheet()</code></td><td>The sheet the user has open right now</td></tr>
+        <tr><td><code>ss.getSheets()</code></td><td>A list of all sheets, to go through each one</td></tr>
+        <tr><td><code>ss.insertSheet('October')</code></td><td>Create a new sheet</td></tr>
+        <tr><td><code>SpreadsheetApp.openById('ID')</code></td><td>Open another spreadsheet by the ID from its link (<a href="https://docs.google.com/document/d/1JJw1wxrlCnokhfRO_RfHUq8W6s5hjVLRy2gux02ypfI/edit?tab=t.z9f7gwhkrgbn" target="_blank" rel="noopener">module 6</a>)</td></tr>
+      </table>
+      <div class="note">A spreadsheet ID is the long part of its link between <code>/d/</code> and <code>/edit</code>.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">3</span>Getting a range</h2>
+      <div class="cols code-wide">
+<pre class="code">sheet.getRange('A1')        // one cell
+sheet.getRange('A1:L1')     // the header row
+sheet.getRange(2, 5)        // row 2, column 5 (E2)
+
+// row, column, number of rows, number of columns
+sheet.getRange(2, 1, 10, 3) // A2:C11
+
+sheet.getDataRange()        // everything that has data
+sheet.getLastRow()          // number of the last row
+sheet.getLastColumn()       // number of the last column</pre>
+        <div>
+          <p>A letter address like <code>'A1:L1'</code> is handy when the range is always the same.</p>
+          <p>The numeric <code>getRange(row, column, rows, columns)</code> is for when the size changes: "from the second row to the last one".</p>
+<pre class="code">// All data without the header
+sheet.getRange(2, 1,
+  sheet.getLastRow() - 1,
+  sheet.getLastColumn());</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">4</span>Reading and writing</h2>
+      <div class="cols code-wide">
+<pre class="code">// One cell
+const status = sheet.getRange('E2').getValue();
+sheet.getRange('E2').setValue('Done');
+
+// Many cells: a 2D array [row][column]
+const values = sheet.getDataRange().getValues();
+values[0][0]   // A1: first row, first column
+values[1][4]   // E2
+
+// Write an array back (the size must match)
+sheet.getRange(2, 1, rows.length, 5).setValues(rows);
+
+// Add a row at the end
+sheet.appendRow(['ORD-10201', new Date(), 'New']);</pre>
+        <div>
+          <p><code>getValue</code> / <code>setValue</code> are for one cell.</p>
+          <p><code>getValues</code> / <code>setValues</code> are for a range. Hundreds of times faster than going through cells one by one.</p>
+          <div class="note"><b>Watch the numbering.</b> In <code>getRange</code>, rows and columns count from 1, as in the spreadsheet. In the <code>values</code> array, they count from 0. That's why E2 is <code>values[1][4]</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">5</span>Formatting</h2>
+      <table class="map">
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>.setBackground('#1f2a44')</code></td><td>Fill color</td></tr>
+        <tr><td><code>.setFontColor('#ffffff')</code></td><td>Text color</td></tr>
+        <tr><td><code>.setFontWeight('bold')</code></td><td>Bold</td></tr>
+        <tr><td><code>.setFontFamily('Arial').setFontSize(10)</code></td><td>Font and size</td></tr>
+        <tr><td><code>.setNumberFormat('dd.MM.yyyy')</code></td><td>Date or number format (<code>'0.0'</code> means one decimal place)</td></tr>
+        <tr><td><code>sheet.setFrozenRows(1)</code></td><td>Freeze the header row</td></tr>
+        <tr><td><code>sheet.autoResizeColumns(1, 12)</code></td><td>Fit columns 1–12 to their content</td></tr>
+        <tr><td><code>.clearContent()</code> / <code>.clearFormat()</code></td><td>Clear values / formatting</td></tr>
+      </table>
+      <div class="note">Formatting commands can be chained: <code>range.setBackground(...).setFontColor(...).setFontWeight('bold')</code>.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">6</span>Telling the user</h2>
+      <div class="cols code-wide">
+<pre class="code">// A pop-up message in the corner of the spreadsheet
+SpreadsheetApp.getActive().toast('Done!', 'Script', 5);
+
+// A window with an OK button (only when run from the spreadsheet)
+SpreadsheetApp.getUi().alert('Found 12 overdue orders');
+
+// A message in the execution log (only the author sees it)
+console.log('Rows processed: ' + rows.length);</pre>
+        <div>
+          <p><code>toast</code> is unobtrusive: it appears and disappears after 5 seconds.</p>
+          <p><code>alert</code> requires clicking OK. Good for important things: "Delete 40 rows?" (more in <a href="https://docs.google.com/document/d/1hKk2_rqoOVwTH-yOQxSAF2-LPBfgdnBmancpC2MsHxg/edit?tab=t.mmafuue5tmb8" target="_blank" rel="noopener">module 3</a>).</p>
+          <p><code>console.log</code> is for debugging. The user won't see it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">7</span>Common errors</h2>
+      <div class="note err"><b>TypeError: Cannot read properties of null (reading 'getRange')</b><br><code>getSheetByName</code> didn't find the sheet and returned <code>null</code>. Check the sheet name: an extra space, a different letter, or the sheet was renamed.</div>
+      <div class="note err"><b>Exception: The number of rows in the data does not match the number of rows in the range</b><br>The size of the array in <code>setValues</code> doesn't match the size of the range. Take the size from the array itself: <code>getRange(2, 1, rows.length, rows[0].length)</code>.</div>
+      <div class="note err"><b>Exception: The coordinates of the range are outside the dimensions of the sheet</b><br>You're asking for row 0 or for more rows than the sheet has. Remember: <code>getRange</code> counts from 1.</div>
+      <div class="note err"><b>The script works, but very slowly</b><br>There's a <code>getValue</code> or <code>setValue</code> inside a loop. Read everything with one <code>getValues</code>, process the array, and write it with one <code>setValues</code>.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">8</span>Further reading</h2>
+      <ul>
+        <li><a href="https://developers.google.com/apps-script/reference/spreadsheet">Spreadsheet Service reference</a>: every command with examples</li>
+        <li><a href="https://developers.google.com/apps-script/quickstart/fundamentals-codelabs">Google codelabs "Fundamentals of Apps Script with Google Sheets"</a>, especially #2 "Spreadsheets, Sheets, and Ranges"</li>
+      </ul>
+      <p><b>Back:</b> <a href="sh1-variables.html">CS1. Variables and Types</a> · <b>Next:</b> <a href="sh3-conditions-loops.html">CS3. Conditions and Loops</a></p>
+    </section>
+
+  </main>
+
+  <nav class="controls">
+    <button type="button" data-prev>← Back</button>
+    <span class="count" data-count></span>
+    <button type="button" data-next>Next →</button>
+  </nav>
+</div>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>
