@@ -14,7 +14,7 @@ function showChangesSinceBackup() {
   const ss = SpreadsheetApp.getActive();
   const tz = ss.getSpreadsheetTimeZone();
 
-  // Последняя копия — самая правая вкладка с таким началом имени
+  // backupSheet_ хранит одну копию на лист, но на всякий случай берём самую правую
   const copies = ss.getSheets().filter(function (s) {
     return s.getName().indexOf('Orders · copy ') === 0;
   });
