@@ -21,6 +21,9 @@ function formatOrdersSheet() {
   const lastRow = sheet.getLastRow();
   const lastCol = sheet.getLastColumn();
   const body = sheet.getRange(2, 1, lastRow - 1, lastCol);
+  // Подсветку ставим до конца листа: строки, которые потом добавит форма
+  // или удалит архив, не выпадут из правил
+  const allRows = sheet.getRange(2, 1, sheet.getMaxRows() - 1, sheet.getMaxColumns());
 
   // 1. Шрифт для всего листа
   sheet.getDataRange().setFontFamily(STYLE.FONT).setFontSize(10);
@@ -45,23 +48,24 @@ function formatOrdersSheet() {
 
   // 5. Условное форматирование. В формулах — английские имена функций
   //    и запятые: так их понимает Apps Script при любом языке таблицы.
+  //    $A2<>"" — пустые строки в конце листа не подсвечиваем.
   const overdue = SpreadsheetApp.newConditionalFormatRule()
-    .whenFormulaSatisfied('=AND($C2<NOW(), $E2<>"Done")')
+    .whenFormulaSatisfied('=AND($A2<>"", $C2<NOW(), $E2<>"Done")')
     .setBackground(STYLE.OVERDUE_BG)
-    .setRanges([body])
+    .setRanges([allRows])
     .build();
 
   const problem = SpreadsheetApp.newConditionalFormatRule()
     .whenTextEqualTo('Problem')
     .setFontColor(STYLE.PROBLEM_FONT)
     .setBold(true)
-    .setRanges([sheet.getRange('E2:E' + lastRow)])
+    .setRanges([sheet.getRange(2, 5, sheet.getMaxRows() - 1, 1)])
     .build();
 
   const done = SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied('=$E2="Done"')
     .setFontColor(STYLE.DONE_FONT)
-    .setRanges([body])
+    .setRanges([allRows])
     .build();
 
   // Порядок важен: первое подходящее правило побеждает
