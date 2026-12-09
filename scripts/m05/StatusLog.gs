@@ -23,24 +23,29 @@ function handleStatusChange_(e) {
   const range = e.range;
   const sheet = range.getSheet();
   if (sheet.getName() !== 'Orders') return;
-  if (range.getRow() < 2 || range.getNumRows() > 1) return; // шапка или сразу много строк — не наш случай
 
-  // Статус меняется двумя способами: вручную в колонке E или флажком «Close» из модуля 3.
-  // Флажок меняет статус скриптом, а такие правки onEdit не видит, поэтому ловим сам флажок
-  const statusEdited = range.getColumn() === STATUS_COL;
-  const closedByCheckbox = range.getColumn() === CLOSE_COL && e.value === 'TRUE';
-  if (!statusEdited && !closedByCheckbox) return;
+  // Собираем строки, где поменялся статус. Флажок «Close» меняет статус скриптом,
+  // а такие правки onEdit не видит, поэтому берём строки, которые закрыл обработчик флажка.
+  const rows = (e.closedRows || []).slice();
+  // Плюс ручные правки колонки E: одна ячейка или сразу несколько (протянули, вставили)
+  if (range.getColumn() <= STATUS_COL && range.getLastColumn() >= STATUS_COL) {
+    for (let row = Math.max(range.getRow(), 2); row <= range.getLastRow(); row++) {
+      rows.push(row);
+    }
+  }
+  if (rows.length === 0) return;
 
-  const row = range.getRow();
   // Email виден, если правку сделал сотрудник того же Google Workspace.
   // Для внешних пользователей Google его не показывает — тогда пишем «—».
   const who = Session.getActiveUser().getEmail() || '—';
-  sheet.getRange(row, STATUS_TIME_COL, 1, 2).setValues([[new Date(), who]]);
-
-  // Автостатус: если поставили «Done», а дата сдачи пустая — ставим её
-  if (statusEdited && e.value === 'Done' && sheet.getRange(row, 11).isBlank()) {
-    sheet.getRange(row, 11).setValue(new Date());
-  }
+  const now = new Date();
+  rows.forEach(function (row) {
+    sheet.getRange(row, STATUS_TIME_COL, 1, 2).setValues([[now, who]]);
+    // Автодата: если статус «Done», а дата сдачи пустая — ставим её
+    if (sheet.getRange(row, STATUS_COL).getValue() === 'Done' && sheet.getRange(row, 11).isBlank()) {
+      sheet.getRange(row, 11).setValue(now);
+    }
+  });
 }
 
 /** Один раз: подписать новые колонки N и O. */

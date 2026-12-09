@@ -31,13 +31,24 @@ function onEdit(e) {
 function handleCloseCheckbox_(e) {
   const range = e.range;
   const sheet = range.getSheet();
+  e.closedRows = []; // какие строки закрыли — пригодится в модуле 5
 
-  // Реагируем только на флажок в колонке M листа «Orders», и только когда его ставят
+  // Реагируем только на флажки в колонке M листа «Orders». Флажки могли отметить
+  // сразу в нескольких строках (протянули или вставили), поэтому смотрим весь диапазон
   if (sheet.getName() !== 'Orders') return;
-  if (range.getColumn() !== CLOSE_COL || range.getRow() < 2) return;
-  if (e.value !== 'TRUE') return;
+  if (range.getColumn() > CLOSE_COL || range.getLastColumn() < CLOSE_COL) return;
+  const firstRow = Math.max(range.getRow(), 2); // шапку пропускаем
+  const count = range.getLastRow() - firstRow + 1;
+  if (count < 1) return;
 
-  const row = range.getRow();
-  sheet.getRange(row, 5).setValue('Done');      // E — Status
-  sheet.getRange(row, 11).setValue(new Date());  // K — Delivered
+  const flags = sheet.getRange(firstRow, CLOSE_COL, count, 1).getValues();
+  const statuses = sheet.getRange(firstRow, 5, count, 1).getValues();
+  flags.forEach(function (flag, i) {
+    // Закрываем, если флажок стоит, а заказ ещё не закрыт
+    if (flag[0] !== true || statuses[i][0] === 'Done') return;
+    const row = firstRow + i;
+    sheet.getRange(row, 5).setValue('Done');      // E — Status
+    sheet.getRange(row, 11).setValue(new Date());  // K — Delivered
+    e.closedRows.push(row);
+  });
 }
