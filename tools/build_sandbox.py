@@ -188,7 +188,6 @@ for r in [
     ["ARCHIVE_SHEET", "Archive", "Sheet closed orders are moved to"],
     ["HOT_HOURS", 4, "Hours before the deadline when an order counts as urgent"],
     ["NOTIFY_EMAIL", "", "Your email for notifications (module 5). Only addresses from your own domain are used"],
-    ["TIME_ZONE", "Asia/Tbilisi", "Time zone for dates in reports"],
 ]:
     ws.append(r)
 style_header(ws, [22, 22, 56])
