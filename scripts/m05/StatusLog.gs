@@ -4,20 +4,14 @@
  * Когда кто-то меняет статус заказа (вручную или флажком «Close»), скрипт записывает рядом,
  * когда это случилось и кто это сделал: колонки N «Status Changed» и O «Changed By».
  *
- * Это ещё один обработчик для диспетчера onEdit из модуля 3.
- * В файле «Checkbox» замените функцию onEdit на версию ниже.
+ * Это ещё один обработчик для диспетчера onEdit из модуля 3. Диспетчер в файле
+ * «Checkbox» уже вызывает handleStatusChange_, как только она появляется в проекте,
+ * поэтому менять его не нужно.
  */
 
 const STATUS_COL = 5;        // E — Статус
 const STATUS_TIME_COL = 14;  // N — Статус изменён
 const STATUS_WHO_COL = 15;   // O — Кто изменил
-
-/* Обновлённый диспетчер: по строке на каждый обработчик.
-function onEdit(e) {
-  const closedRows = handleCloseCheckbox_(e); // модуль 3: флажок «Close»
-  handleStatusChange_(e, closedRows);         // модуль 5: метка времени и автор
-}
-*/
 
 function handleStatusChange_(e, closedRows) {
   const range = e.range;

@@ -21,11 +21,15 @@ function addCloseCheckboxes() {
  * и передаёт объект e: что, где и на что поменяли.
  *
  * Важно: функция onEdit в проекте может быть только одна. Поэтому сама она
- * ничего не делает, а только раздаёт событие обработчикам. В модуле 5
- * сюда добавятся новые обработчики — по строчке на каждый.
+ * ничего не делает, а только раздаёт событие обработчикам.
+ * Журнал статусов из модуля 5 уже подключён: пока функции handleStatusChange_
+ * в проекте нет, проверка typeof её пропускает. Менять onEdit потом не нужно.
  */
 function onEdit(e) {
-  handleCloseCheckbox_(e);
+  const closedRows = handleCloseCheckbox_(e);              // модуль 3: флажок «Close»
+  if (typeof handleStatusChange_ === 'function') {         // появится в модуле 5
+    handleStatusChange_(e, closedRows);
+  }
 }
 
 function handleCloseCheckbox_(e) {
