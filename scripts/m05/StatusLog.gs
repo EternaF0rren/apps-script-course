@@ -5,7 +5,7 @@
  * когда это случилось и кто это сделал: колонки N «Status Changed» и O «Changed By».
  *
  * Это ещё один обработчик для диспетчера onEdit из модуля 3.
- * В файле «Checkbox» добавьте в функцию onEdit вторую строку — как в примере ниже.
+ * В файле «Checkbox» замените функцию onEdit на версию ниже.
  */
 
 const STATUS_COL = 5;        // E — Статус
@@ -14,19 +14,19 @@ const STATUS_WHO_COL = 15;   // O — Кто изменил
 
 /* Обновлённый диспетчер: по строке на каждый обработчик.
 function onEdit(e) {
-  handleCloseCheckbox_(e);   // модуль 3: флажок «Close»
-  handleStatusChange_(e);    // модуль 5: метка времени и автор
+  const closedRows = handleCloseCheckbox_(e); // модуль 3: флажок «Close»
+  handleStatusChange_(e, closedRows);         // модуль 5: метка времени и автор
 }
 */
 
-function handleStatusChange_(e) {
+function handleStatusChange_(e, closedRows) {
   const range = e.range;
   const sheet = range.getSheet();
   if (sheet.getName() !== 'Orders') return;
 
   // Собираем строки, где поменялся статус. Флажок «Close» меняет статус скриптом,
-  // а такие правки onEdit не видит, поэтому берём строки, которые закрыл обработчик флажка.
-  const rows = (e.closedRows || []).slice();
+  // а такие правки onEdit не видит, поэтому берём строки, которые вернул обработчик флажка.
+  const rows = (closedRows || []).slice();
   // Плюс ручные правки колонки E: одна ячейка или сразу несколько (протянули, вставили)
   if (range.getColumn() <= STATUS_COL && range.getLastColumn() >= STATUS_COL) {
     for (let row = Math.max(range.getRow(), 2); row <= range.getLastRow(); row++) {

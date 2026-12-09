@@ -31,15 +31,15 @@ function onEdit(e) {
 function handleCloseCheckbox_(e) {
   const range = e.range;
   const sheet = range.getSheet();
-  e.closedRows = []; // какие строки закрыли — пригодится в модуле 5
+  const closedRows = []; // какие строки закрыли — вернём их, пригодится в модуле 5
 
   // Реагируем только на флажки в колонке M листа «Orders». Флажки могли отметить
   // сразу в нескольких строках (протянули или вставили), поэтому смотрим весь диапазон
-  if (sheet.getName() !== 'Orders') return;
-  if (range.getColumn() > CLOSE_COL || range.getLastColumn() < CLOSE_COL) return;
+  if (sheet.getName() !== 'Orders') return closedRows;
+  if (range.getColumn() > CLOSE_COL || range.getLastColumn() < CLOSE_COL) return closedRows;
   const firstRow = Math.max(range.getRow(), 2); // шапку пропускаем
   const count = range.getLastRow() - firstRow + 1;
-  if (count < 1) return;
+  if (count < 1) return closedRows;
 
   const flags = sheet.getRange(firstRow, CLOSE_COL, count, 1).getValues();
   const statuses = sheet.getRange(firstRow, 5, count, 1).getValues();
@@ -49,6 +49,7 @@ function handleCloseCheckbox_(e) {
     const row = firstRow + i;
     sheet.getRange(row, 5).setValue('Done');      // E — Status
     sheet.getRange(row, 11).setValue(new Date());  // K — Delivered
-    e.closedRows.push(row);
+    closedRows.push(row);
   });
+  return closedRows;
 }
