@@ -49,13 +49,19 @@ function highlightHourOutliers() {
   const low = q1 - 1.5 * iqr;
   const high = q3 + 1.5 * iqr;
 
-  let found = 0;
-  const colors = hours.map(function (h) {
-    const isOutlier = typeof h === 'number' && (h < low || h > high);
-    if (isOutlier) found++;
-    return [isOutlier ? '#f8d7da' : null]; // null — убрать заливку
+  const marks = hours.map(function (h) {
+    return typeof h === 'number' && (h < low || h > high);
   });
-  range.setBackgrounds(colors);
+  const found = marks.filter(Boolean).length;
+
+  // Выброс: жёлтая заливка, жирный шрифт и примечание с нормой.
+  // В просроченных строках заливку перекрывает подсветка из модуля 2,
+  // а жирный шрифт и примечание видны всегда
+  range.setBackgrounds(marks.map(function (m) { return [m ? '#ffe599' : null]; })); // null — убрать заливку
+  range.setFontWeights(marks.map(function (m) { return [m ? 'bold' : 'normal']; }));
+  range.setNotes(marks.map(function (m, i) {
+    return [m ? 'Outlier: ' + hours[i] + ' h. Normal range: up to ' + round1_(high) + ' h' : ''];
+  }));
 
   SpreadsheetApp.getActive().toast(
     'Normal range: ' + round1_(Math.max(low, 0)) + '–' + round1_(high) + ' h. Outliers: ' + found,
