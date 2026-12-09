@@ -48,13 +48,24 @@ function upsertChart_(sheet, title, configure) {
     return chart.getOptions().get('title') === title;
   })[0];
 
-  const builder = existing ? existing.modify().clearRanges() : sheet.newChart();
+  if (existing) {
+    try {
+      const builder = existing.modify().clearRanges();
+      configure(builder);
+      sheet.updateChart(builder.setNumHeaders(1).setOption('title', title).build());
+      return;
+    } catch (err) {
+      // Иногда Таблицы не могут обновить график (чаще комбинированный) и падают
+      // с ошибкой «Service Spreadsheets failed». Тогда удаляем старый и строим заново
+      sheet.removeChart(existing);
+    }
+  }
+
+  const builder = sheet.newChart();
   configure(builder);
   builder.setNumHeaders(1) // первая строка диапазона — названия рядов
     .setOption('title', title);
-
-  if (existing) sheet.updateChart(builder.build());
-  else sheet.insertChart(builder.build());
+  sheet.insertChart(builder.build());
 }
 
 /** Сколько заполненных ячеек подряд в колонке, начиная с первой строки. */
