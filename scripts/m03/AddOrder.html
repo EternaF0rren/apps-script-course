@@ -36,7 +36,8 @@
             document.getElementById('b').disabled = false;
           })
           .withFailureHandler(function (err) {
-            document.getElementById('msg').textContent = 'Error: ' + err.message;
+            // err.message уже начинается с «Error:», второй раз не повторяем
+            document.getElementById('msg').textContent = 'Error: ' + err.message.replace(/^Error:\s*/, '');
             document.getElementById('b').disabled = false;
           })
           .addOrderFromForm(form);
