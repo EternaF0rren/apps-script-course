@@ -20,3 +20,11 @@ function applyBatch_(name) {
 
 function applyM0() { applyBatch_('M0'); }
 function applyM1() { applyBatch_('M1'); }
+function applyM2() { applyBatch_('M2'); }
+function applyM3() { applyBatch_('M3'); }
+function applyM4() { applyBatch_('M4'); }
+function applyM5() { applyBatch_('M5'); }
+function applyM6() { applyBatch_('M6'); }
+function applyM7() { applyBatch_('M7'); }
+function applyM8() { applyBatch_('M8'); }
+function applyMP() { applyBatch_('MP'); }
