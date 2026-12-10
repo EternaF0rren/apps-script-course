@@ -2,7 +2,7 @@
  * Module 7, lessons 1–2. Custom functions.
  *
  * You can write a function from this file right in a cell, like SUM:
- *   =HOURS_TEXT(I2)            → «6 h 24 min»
+ *   =HOURS_TEXT(I2)            → "6 h 24 min"
  *   =HOURS_TEXT(I2:I201)       → the whole column with one formula
  *   =ORDER_STATUS(C2, K2, E2)  → "On time"
  *
@@ -60,7 +60,7 @@ function EXTRACT_ORDER_ID(text) {
  * @param {Date} done The delivery date (column K) or a range of the same size.
  * @param {string} status The status (column E) or a range of the same size.
  * @param {number} hotHours Optional: how many hours before the deadline an order becomes "Urgent". Defaults to 4.
- * @return «On time», «Late», «Overdue», «Urgent» or «On track».
+ * @return "On time", "Late", "Overdue", "Urgent" or "On track".
  * @customfunction
  */
 function ORDER_STATUS(deadline, done, status, hotHours) {

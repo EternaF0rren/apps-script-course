@@ -12,9 +12,9 @@ const TIDY = {
   SHEET: 'Export',
   // What to do with each column. Columns not listed here stay as they are.
   //   text   — only remove extra spaces
-  //   name   — «  OLGA l. » → «Olga L.», «in review» → «In Review»
+  //   name   — "  OLGA l. " → "Olga L.", "in review" → "In Review"
   //   date   — text "24.08.2026", "2026-08-24", "24/08/2026" → a real date
-  //   number — «3,5» → 3.5
+  //   number — "3,5" → 3.5
   COLUMNS: { A: 'text', B: 'name', C: 'name', D: 'date', E: 'number' },
   WARN_BG: '#fff2cc', // highlight in yellow what couldn't be recognized
 };

@@ -15,7 +15,7 @@ function findOrderById() {
   const answer = ui.prompt('Find order', 'Order ID, for example ORD-10145 or just 10145', ui.ButtonSet.OK_CANCEL);
   if (answer.getSelectedButton() !== ui.Button.OK) return; // "Cancel" was clicked or the window was closed
 
-  // «ord-10145», « 10145 », «ORD 10145» → «ORD-10145»
+  // "ord-10145", " 10145 ", "ORD 10145" → "ORD-10145"
   const digits = answer.getResponseText().replace(/\D/g, '');
   if (!digits) {
     ui.alert('Enter an order number, for example ORD-10145.');
