@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS6. Objects as Dictionaries — Google Sheets Scripts</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body>
+<div class="progress"></div>
+<div class="deck">
+  <div class="topbar">
+    <div><span class="badge">CS6</span>Objects as Dictionaries</div>
+    <a href="../index.html">← All course materials</a>
+  </div>
+
+  <main class="stage">
+
+    <section class="slide title">
+      <div class="kicker">Cheat sheet · needed from module 6</div>
+      <h1>Objects as Dictionaries</h1>
+      <p class="lead">An object is a set of labeled shelves: each shelf holds a value, and the label is the key. With objects you count by group, look things up by ID, and remove duplicates faster and more clearly than with formulas.</p>
+      <p class="lead">← → to flip · Home to go back to the start</p>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">1</span>Key and value</h2>
+      <div class="cols">
+<pre class="code">const order = {
+  id: 'ORD-1001',
+  status: 'In Progress',
+  hours: 3.5,
+};
+
+order.status          // 'In Progress'
+order['hours']        // 3.5: the same with brackets
+order.status = 'Done';   // change it
+order.qc = 5;             // add a new field
+
+// A key with a space works only with brackets
+const counts = {};
+counts['In Progress'] = 11;</pre>
+        <div>
+          <p>Curly braces hold <b>key: value</b> pairs separated by commas.</p>
+          <p>You can read and write with a dot, <code>order.status</code>, or with brackets, <code>order['status']</code>. Brackets are needed when the key is in a variable or has spaces.</p>
+          <div class="note">An array is for when order matters: "first, second, third". An object is for when the name matters: "status", "hours", "D-004".</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">2</span>Counting by group</h2>
+      <div class="cols">
+<pre class="code">const counts = {};
+
+rows.forEach(row => {
+  const status = row[4];
+  counts[status] = (counts[status] || 0) + 1;
+});
+
+// { 'Done': 178, 'Problem': 10, ... }</pre>
+        <div>
+          <p>The main pattern of <a href="https://docs.google.com/document/d/1JJw1wxrlCnokhfRO_RfHUq8W6s5hjVLRy2gux02ypfI/edit?tab=t.k0fxyfhhtuva" target="_blank" rel="noopener">module 6</a>. It reads like this: "take how many have been counted for this status so far (or 0 if there's no shelf yet), add 1, and put it back".</p>
+          <p><code>|| 0</code> is needed because the first time there's no shelf, and it holds <code>undefined</code>.</p>
+          <div class="note">It's COUNTIF for all values of a column at once, in one pass.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">3</span>A card with counters</h2>
+      <div class="cols">
+<pre class="code">const byWorker = {};
+
+rows.forEach(row => {
+  const name = row[6];
+  if (!byWorker[name]) {
+    byWorker[name] = { orders: 0, hours: 0 };
+  }
+  byWorker[name].orders++;
+  byWorker[name].hours += row[8];
+});
+
+// {
+//   'Olga L.': { orders: 7, hours: 31.5 },
+//   'Gleb G.':  { orders: 5, hours: 22.0 },
+// }</pre>
+        <div>
+          <p>A shelf can hold not just a number but a whole card with several counters.</p>
+          <p>First check whether the card exists (<code>if (!byWorker[name])</code>) and create an empty one. Then increase the counters.</p>
+          <div class="note">That's how a pivot table with any columns is built in one pass.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">4</span>From a dictionary to a table</h2>
+      <div class="cols code-wide">
+<pre class="code">Object.keys(counts)
+// ['Done', 'In Progress', 'Problem', ...]
+
+Object.entries(counts)
+// [['Done', 170], ['In Progress', 11], ...]
+
+// Ready for setValues right away!
+const rows = Object.entries(counts);
+sheet.getRange(2, 1, rows.length, 2).setValues(rows);
+
+// With cards, use map
+const out = Object.keys(byWorker).sort().map(name =>
+  [name, byWorker[name].orders,
+   byWorker[name].hours]);</pre>
+        <div>
+          <p><code>Object.keys</code> is a list of keys. <code>Object.entries</code> is a list of "key, value" pairs, which are ready-made rows for a table.</p>
+          <p><code>.sort()</code> before <code>map</code> puts the rows in alphabetical order.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">5</span>A directory instead of VLOOKUP</h2>
+      <div class="cols code-wide">
+<pre class="code">// Build the directory once: ID → employee row
+const employees = {};
+empValues.slice(1).forEach(r => {
+  employees[r[0]] = r;
+});
+
+// Then instant lookup
+employees['D-004']       // the whole employee row
+employees['D-004'][5]    // their supervisor
+
+// Is there such an ID?
+if (!employees[id]) console.log('No ID: ' + id);
+
+// Unique values only: Set
+const ids = new Set(rows.map(r => r[5]));
+ids.has('D-004')   // true
+ids.size           // how many different ones</pre>
+        <div>
+          <p>A directory is a VLOOKUP that's built once and then answers instantly. For thousands of rows, the difference is huge.</p>
+          <p><code>Set</code> is a collection without duplicates. Handy when you only need "is it there or not" and "how many different".</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">6</span>Common errors</h2>
+      <div class="note err"><b>You got NaN instead of a number</b><br>You added to a shelf that doesn't exist yet: <code>undefined + 1</code>. You need <code>(counts[k] || 0) + 1</code> or an <code>if (!obj[k])</code> check.</div>
+      <div class="note err"><b>Cannot read properties of undefined (reading 'orders')</b><br>You accessed a field of a card you didn't create: <code>byWorker[name].orders++</code> without first doing <code>byWorker[name] = {…}</code>.</div>
+      <div class="note err"><b>"Done" and "done" were counted separately</b><br>Keys are case- and space-sensitive. Clean up values before counting: <code>trim()</code>, one case.</div>
+      <div class="note err"><b>The log shows [object Object]</b><br>You joined an object with text. Print it separately: <code>console.log(obj)</code> or <code>JSON.stringify(obj)</code>.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">7</span>Further reading</h2>
+      <ul>
+        <li><a href="https://javascript.info/object">The Modern JavaScript Tutorial: Objects</a></li>
+        <li><a href="https://javascript.info/keys-values-entries">The Modern JavaScript Tutorial: Object.keys, values, entries</a></li>
+        <li><a href="https://javascript.info/map-set">The Modern JavaScript Tutorial: Map and Set</a></li>
+      </ul>
+      <p><b>Back:</b> <a href="sh5-arrays.html">CS5. Arrays</a> · <b>Next:</b> <a href="sh7-dates-strings.html">CS7. Dates and Strings</a></p>
+    </section>
+
+  </main>
+
+  <nav class="controls">
+    <button type="button" data-prev>← Back</button>
+    <span class="count" data-count></span>
+    <button type="button" data-next>Next →</button>
+  </nav>
+</div>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

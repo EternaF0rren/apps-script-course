@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS5. Arrays — Google Sheets Scripts</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body>
+<div class="progress"></div>
+<div class="deck">
+  <div class="topbar">
+    <div><span class="badge">CS5</span>Arrays</div>
+    <a href="../index.html">← All course materials</a>
+  </div>
+
+  <main class="stage">
+
+    <section class="slide title">
+      <div class="kicker">Cheat sheet · needed from module 6</div>
+      <h1>Arrays</h1>
+      <p class="lead">An array is a list of values. Everything a script reads from a spreadsheet with getValues comes in as an array of rows, and each row is an array of cells. Learn to walk through these lists, and any data processing becomes fast.</p>
+      <p class="lead">← → to flip · Home to go back to the start</p>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">1</span>A list in square brackets</h2>
+      <div class="cols">
+<pre class="code">const statuses = ['New', 'In Progress', 'Done'];
+
+statuses[0]        // 'New': counting starts at zero!
+statuses[2]        // 'Done'
+statuses.length    // 3: how many items
+statuses.at(-1)    // 'Done': the last one
+
+statuses.push('Problem');   // add to the end
+statuses.length    // 4</pre>
+        <div>
+          <p>Items are counted <b>from zero</b>: the first is <code>[0]</code>, the second is <code>[1]</code>.</p>
+          <p><code>length</code> is how many items there are. The last item is <code>[length - 1]</code> or <code>at(-1)</code>.</p>
+          <div class="note">In a spreadsheet, rows and columns count from 1; in an array, from 0. This is the main source of confusion. Keep it in mind: "one less in the array".</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">2</span>A table is an array of arrays</h2>
+      <div class="cols">
+<pre class="code">const values = sheet.getRange('A1:C3').getValues();
+// [
+//   ['ID',       'Created', 'Deadline'],  ← [0]
+//   ['ORD-1001', date,      date],       ← [1]
+//   ['ORD-1002', date,      date],       ← [2]
+// ]
+
+values[1][0]     // 'ORD-1001': row 2, column A
+values.length    // 3 rows
+values[0].length // 3 columns</pre>
+        <div>
+          <p>The first bracket is the row number, the second is the column number. Both start at zero.</p>
+          <table class="map">
+            <tr><th>Cell</th><th>In the array</th></tr>
+            <tr><td>A1</td><td><code>values[0][0]</code></td></tr>
+            <tr><td>E2</td><td><code>values[1][4]</code></td></tr>
+            <tr><td>Row N, column M</td><td><code>values[N-1][M-1]</code></td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">3</span>One column is 2D too</h2>
+      <div class="cols">
+<pre class="code">// Column I (hours) with three rows
+sheet.getRange('I2:I4').getValues()
+// [[3.5], [4.0], [2.2]], not [3.5, 4.0, 2.2]!
+
+// Make a flat list
+const hours = sheet.getRange('I2:I4').getValues()
+  .map(row => row[0]);           // [3.5, 4.0, 2.2]
+
+// Back for writing: each number in its own brackets
+sheet.getRange('P2:P4')
+  .setValues(hours.map(h => [h * 2]));</pre>
+        <div>
+          <p><code>getValues</code> <b>always</b> returns an array of rows, even if there's only one column.</p>
+          <p>And <code>setValues</code> always expects an array of rows. It won't accept a flat list <code>[1, 2, 3]</code>.</p>
+          <div class="note"><code>map(row =&gt; row[0])</code> means "unwrap into a flat list". <code>map(x =&gt; [x])</code> means "wrap it back".</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">4</span>map, filter, find, some</h2>
+      <table class="map">
+        <tr><th>Method</th><th>What it does</th><th>Example</th></tr>
+        <tr><td><code>forEach</code></td><td>Do something for each item</td><td><code>rows.forEach(r =&gt; console.log(r[0]))</code></td></tr>
+        <tr><td><code>map</code></td><td>Turn each item into a new one</td><td><code>rows.map(r =&gt; r[0])</code>: a list of IDs</td></tr>
+        <tr><td><code>filter</code></td><td>Keep the matching ones</td><td><code>rows.filter(r =&gt; r[4] === 'Problem')</code></td></tr>
+        <tr><td><code>find</code></td><td>Find the first matching one</td><td><code>rows.find(r =&gt; r[0] === 'ORD-1001')</code></td></tr>
+        <tr><td><code>some</code></td><td>Is there at least one matching</td><td><code>rows.some(r =&gt; r[8] &gt; 24)</code> → true/false</td></tr>
+        <tr><td><code>includes</code></td><td>Is the value in the list</td><td><code>['Done','Problem'].includes(status)</code></td></tr>
+      </table>
+      <div class="note">Methods can be chained: <code>rows.filter(…).map(…)</code> means "select, then transform".</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">5</span>Slice, join, sort</h2>
+      <div class="cols">
+<pre class="code">values.slice(1)          // all rows except the header
+values.slice(0, 10)      // the first 10 rows
+
+[1, 2].concat([3, 4])    // [1, 2, 3, 4]
+['ID'].concat(row)       // add a column on the left
+
+// Sorting text works right away
+names.sort();
+
+// Sorting numbers needs a compare function!
+[10, 9, 100].sort()                // [10, 100, 9] ✗
+[10, 9, 100].sort((a, b) => a - b) // [9, 10, 100] ✓
+
+// Spreadsheet rows by hours, descending
+rows.sort((a, b) => b[8] - a[8]);</pre>
+        <div>
+          <p><code>slice</code> doesn't change the original array, it returns a new one. Handy for cutting off the header.</p>
+          <p><code>sort</code> without arguments compares everything as text. For numbers and dates, write a function: <code>(a, b) =&gt; a - b</code> for ascending, <code>b - a</code> for descending.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">6</span>Common errors</h2>
+      <div class="note err"><b>The parameters (number[]) don't match the method signature for SpreadsheetApp.Range.setValues</b><br>You passed a flat list to <code>setValues</code>. Wrap each item: <code>list.map(x =&gt; [x])</code>.</div>
+      <div class="note err"><b>The comparison values[i] === 'Done' is always false</b><br>You compared a whole row with text. You need a cell: <code>values[i][4] === 'Done'</code>.</div>
+      <div class="note err"><b>Numbers sorted strangely: 10, 100, 9</b><br>You forgot the compare function in <code>sort</code>.</div>
+      <div class="note err"><b>The header got into the calculation</b><br>You forgot <code>slice(1)</code>, and the row with column names was counted as data.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">7</span>Further reading</h2>
+      <ul>
+        <li><a href="https://javascript.info/array">The Modern JavaScript Tutorial: Arrays</a></li>
+        <li><a href="https://javascript.info/array-methods">The Modern JavaScript Tutorial: Array methods</a></li>
+      </ul>
+      <p><b>Back:</b> <a href="sh4-functions.html">CS4. Functions</a> · <b>Next:</b> <a href="sh6-objects.html">CS6. Objects as Dictionaries</a></p>
+    </section>
+
+  </main>
+
+  <nav class="controls">
+    <button type="button" data-prev>← Back</button>
+    <span class="count" data-count></span>
+    <button type="button" data-next>Next →</button>
+  </nav>
+</div>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>

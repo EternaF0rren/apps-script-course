@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS4. Functions — Google Sheets Scripts</title>
+<link rel="stylesheet" href="../../assets/slides.css">
+</head>
+<body>
+<div class="progress"></div>
+<div class="deck">
+  <div class="topbar">
+    <div><span class="badge">CS4</span>Functions</div>
+    <a href="../index.html">← All course materials</a>
+  </div>
+
+  <main class="stage">
+
+    <section class="slide title">
+      <div class="kicker">Cheat sheet · needed from module 3</div>
+      <h1>Functions</h1>
+      <p class="lead">A function is a named set of actions. Some functions are run by a person from a menu, others by scripts as helpers. Here is how to write them without getting confused.</p>
+      <p class="lead">← → to flip · Home to go back to the start</p>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">1</span>Declare and call</h2>
+      <div class="cols">
+<pre class="code">// Declare
+function sayHello() {
+  SpreadsheetApp.getActive().toast('Hello!');
+}
+
+// Call from another function, with parentheses
+function main() {
+  sayHello();
+}</pre>
+        <div>
+          <p><code>function name() { … }</code> is a declaration. The code inside doesn't run until the function is called.</p>
+          <p><code>name()</code> is a call. The parentheses are required: without them the function won't run.</p>
+          <div class="note">Menus and buttons refer to a function by name <b>without parentheses</b>: <code>addItem('Hello', 'sayHello')</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">2</span>Parameters and return</h2>
+      <div class="cols">
+<pre class="code">// hours is a parameter: a value from outside
+function hoursToText(hours) {
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * 60);
+  return h + ' h ' + m + ' min';
+}
+
+hoursToText(2.25)   // '2 h 15 min'
+hoursToText(0.5)    // '0 h 30 min'
+
+// Several parameters, separated by commas
+function isLate(deadline, done) {
+  return done > deadline;
+}</pre>
+        <div>
+          <p><b>Parameters</b> are what the function takes as input. <b>return</b> is what it gives back.</p>
+          <p>Like a spreadsheet formula: <code>=ROUND(A1, 2)</code> takes a number and a precision and returns the result.</p>
+          <div class="note"><code>return</code> ends the function immediately. Nothing below it will run.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">3</span>Kinds of functions in a project</h2>
+      <table class="map">
+        <tr><th>Kind</th><th>Example</th><th>Who runs it</th></tr>
+        <tr><td>Action</td><td><code>formatOrdersSheet()</code></td><td>A person: from a menu, with a button, from the editor. No parameters</td></tr>
+        <tr><td>Helper</td><td><code>parseDate_(value)</code></td><td>Other functions. Takes parameters, returns a result. The name ends with an underscore so it doesn't clutter the run list</td></tr>
+        <tr><td>Special name</td><td><code>onOpen()</code>, <code>onEdit(e)</code></td><td>The spreadsheet itself: on open, on edit</td></tr>
+        <tr><td>Custom function</td><td><code>WORKDAYS_BY_COUNTRY(...)</code></td><td>A spreadsheet cell (<a href="https://docs.google.com/document/d/1tPJ39lZkAdL6G7VWRiwGSSro3yrfz5eSdWpPK2mblbI/edit?tab=t.qu67i9lmqf6q" target="_blank" rel="noopener">module 7</a>)</td></tr>
+      </table>
+      <div class="note">A good sign: an action function is short and reads like a plan, and all the "mechanics" are hidden in helpers.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">4</span>Short form: arrow functions</h2>
+      <div class="cols">
+<pre class="code">// Regular form
+const open = values.filter(function (row) {
+  return row[4] !== 'Done';
+});
+
+// Arrow form, same thing
+const open2 = values.filter(r => r[4] !== 'Done');
+
+// Arrow form with several lines
+const ids = values.map(row => {
+  const id = row[0];
+  return id.toUpperCase();
+});</pre>
+        <div>
+          <p>The arrow <code>=&gt;</code> is a short way to write a "one-off" function, most often inside <code>filter</code>, <code>map</code>, <code>forEach</code>.</p>
+          <p>If the body is one line without curly braces, <code>return</code> is added automatically.</p>
+          <div class="note">AI often writes arrows. Read <code>row =&gt; …</code> as "for each row, return …".</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">5</span>What's visible inside and outside</h2>
+      <div class="cols">
+<pre class="code">const SHEET = 'Orders';  // visible to all functions
+
+function countOrders() {
+  const sheet = getSheet(SHEET); // only here
+  return sheet.getLastRow() - 1;
+}
+
+function report() {
+  console.log(countOrders());  // 200
+  console.log(sheet);  // sheet is not defined
+}</pre>
+        <div>
+          <p>A variable declared <b>inside</b> a function lives only there. Other functions can't see it.</p>
+          <p>Constants <b>outside</b> functions (as in <code>Config.gs</code>) are visible throughout the project, in all files.</p>
+          <div class="note">Need to pass a value from one function to another? Pass it as a parameter or with <code>return</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">6</span>Common errors</h2>
+      <div class="note err"><b>The function returned undefined</b><br>You forgot <code>return</code>. The function calculated everything but gave nothing back.</div>
+      <div class="note err"><b>TypeError: Cannot read properties of undefined (reading 'range')</b><br>You ran <code>onEdit(e)</code> from the editor. The <code>e</code> object only comes with a real edit in the spreadsheet: test it by editing a cell.</div>
+      <div class="note err"><b>TypeError: … is not a function</b><br>You called something as a function that isn't one: a typo in the name or parentheses after a variable.</div>
+      <div class="note err"><b>Script function not found</b><br>The menu or button refers to a function that isn't in the project, or the name has parentheses: <code>'sayHello()'</code> instead of <code>'sayHello'</code>.</div>
+    </section>
+
+    <section class="slide">
+      <h2><span class="num">7</span>Further reading</h2>
+      <ul>
+        <li><a href="https://javascript.info/function-basics">The Modern JavaScript Tutorial: Functions</a></li>
+        <li><a href="https://javascript.info/arrow-functions-basics">The Modern JavaScript Tutorial: Arrow functions, the basics</a></li>
+      </ul>
+      <p><b>Back:</b> <a href="sh3-conditions-loops.html">CS3. Conditions and Loops</a> · <b>Next:</b> <a href="sh5-arrays.html">CS5. Arrays</a></p>
+    </section>
+
+  </main>
+
+  <nav class="controls">
+    <button type="button" data-prev>← Back</button>
+    <span class="count" data-count></span>
+    <button type="button" data-next>Next →</button>
+  </nav>
+</div>
+<script src="../../assets/slides.js"></script>
+</body>
+</html>
